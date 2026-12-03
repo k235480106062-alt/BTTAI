@@ -1,0 +1,58 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_k235480106062
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/html:/usr/share/nginx/html:ro
+    depends_on:
+      - nodered
+
+  nodered:
+    image: nodered/node-red:latest
+    container_name: nodered_k235480106062
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    ports:
+      - "1880:1880"
+    volumes:
+      - ./nodered/data:/data
+
+  mariadb:
+    image: mariadb:11.4
+    container_name: mariadb_k235480106062
+    restart: unless-stopped
+    environment:
+      - MARIADB_ROOT_PASSWORD=Tai_K59_2026
+      - MARIADB_DATABASE=btl_web
+      - MARIADB_USER=tai
+      - MARIADB_PASSWORD=Tai_K59_2026
+      - TZ=Asia/Ho_Chi_Minh
+    volumes:
+      - ./mariadb/data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin_k235480106062
+    restart: unless-stopped
+    environment:
+      - PMA_HOST=mariadb
+      - PMA_PORT=3306
+    ports:
+      - "8080:80"
+    depends_on:
+      - mariadb
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared_k235480106062
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token eyJhIjoiYTExNzQ1YzI1OTY2MDk4Y2ExMGU3ZjM3NzBmOTFlYTAiLCJ0IjoiYzQwYzA0NTYtZjllNC00MzBkLTkzNTAtYjJlNGZjNDI3Zjc5IiwicyI6IllqSXdNVGMxTkRrdFlqZ3hZeTAwTkRrMkxUa3dNR1l0WlRZMFpXSmxZVFppTW1GaSJ9
+    depends_on:
+      - nginx
+      - nodered
+      - phpmyadmin

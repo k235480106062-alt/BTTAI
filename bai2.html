@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website 2 - Hoàng Văn Tài - K235480106062</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px 12px;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(135deg, #134e5e, #71b280);
+            color: #222;
+        }
+        .card {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        h1 { margin: 0 0 4px; color: #134e5e; text-align: center; }
+        h3 { margin: 0 0 18px; text-align: center; color: #555; font-weight: normal; }
+        .info { list-style: none; padding: 0; margin: 0 0 22px; }
+        .info li { padding: 8px 0; border-bottom: 1px solid #eee; font-size: 16px; }
+        .info b { display: inline-block; width: 150px; color: #134e5e; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+        .toolbar select, .toolbar input, .toolbar button {
+            padding: 9px 12px; font-size: 15px; border: 1px solid #bbb; border-radius: 6px;
+        }
+        .toolbar button { background: #134e5e; color: #fff; border: none; cursor: pointer; }
+        .toolbar button:hover { background: #0e3a47; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { padding: 10px; border: 1px solid #ddd; text-align: center; }
+        th { background: #134e5e; color: #fff; }
+        tr:nth-child(even) { background: #f4f9f6; }
+        .status { margin: 8px 0; font-style: italic; color: #555; }
+        .error { color: #c0392b; font-weight: bold; }
+        .stats { margin-top: 14px; padding: 12px; background: #eaf5ee; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>WEBSITE SỐ 2</h1>
+        <h3>BÀI TẬP LỚN - BÀI TẬP 2: TÍCH HỢP DỊCH VỤ API</h3>
+
+        <ul class="info">
+            <li><b>Họ và tên:</b> Hoàng Văn Tài</li>
+            <li><b>Mã sinh viên:</b> K235480106062</li>
+            <li><b>Lớp:</b> K59.KTP</li>
+            <li><b>Học phần:</b> Lập trình Web</li>
+            <li><b>Tên miền:</b> web2.vantaik59.click</li>
+        </ul>
+
+        <div class="toolbar">
+            <label for="sort">Sắp xếp:</label>
+            <select id="sort">
+                <option value="desc">Số tiền giảm dần</option>
+                <option value="asc">Số tiền tăng dần</option>
+            </select>
+
+            <label for="min">Tiền tối thiểu:</label>
+            <input type="number" id="min" value="0" min="0" style="width:110px">
+
+            <button id="btnTai">Gọi API</button>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Hạng</th>
+                    <th>Họ tên</th>
+                    <th>Số tiền</th>
+                    <th>Xếp loại</th>
+                </tr>
+            </thead>
+            <tbody id="bang"></tbody>
+        </table>
+
+        <div id="stats" class="stats" style="display:none"></div>
+    </div>
+
+    <script>
+        const bang = document.getElementById('bang');
+        const status = document.getElementById('status');
+        const stats = document.getElementById('stats');
+
+        function taoO(text) {
+            const td = document.createElement('td');
+            td.textContent = text;
+            return td;
+        }
+
+        async function taiDuLieu() {
+            const sort = document.getElementById('sort').value;
+            const min = document.getElementById('min').value || 0;
+
+            status.className = 'status';
+            status.textContent = 'Đang tải dữ liệu từ API...';
+            bang.innerHTML = '';
+            stats.style.display = 'none';
+
+            try {
+                const url = '/api/dssv?sort=' + encodeURIComponent(sort) + '&min=' + encodeURIComponent(min);
+                const res = await fetch(url);
+                if (!res.ok) {
+                    throw new Error('HTTP ' + res.status);
+                }
+
+                const data = await res.json();
+                if (data.ok !== 1) {
+                    throw new Error(data.msg || 'API trả về lỗi');
+                }
+
+                data.dssv.forEach(function (sv) {
+                    const tr = document.createElement('tr');
+                    tr.appendChild(taoO(sv.rank));
+                    tr.appendChild(taoO(sv.name));
+                    tr.appendChild(taoO(sv.money));
+                    tr.appendChild(taoO(sv.level));
+                    bang.appendChild(tr);
+                });
+
+                status.textContent = 'Kết quả: ' + data.msg;
+                stats.style.display = 'block';
+                stats.textContent = 'Thống kê - Số lượng: ' + data.thongke.so_luong +
+                    ' | Tổng tiền: ' + data.thongke.tong +
+                    ' | Trung bình: ' + data.thongke.trung_binh;
+            } catch (err) {
+                status.className = 'status error';
+                status.textContent = 'Lỗi gọi API: ' + err.message;
+            }
+        }
+
+        document.getElementById('btnTai').addEventListener('click', taiDuLieu);
+        taiDuLieu();
+    </script>
+</body>
+</html>
